@@ -23,8 +23,9 @@
   The protocol compiler technologies used to produce this file
   are the subject of patents owned by Scaled Sources LLC.  Those patent
   rights are retained and are not transferred by this contribution:
-    https://patents.google.com/patent/US20240129382A1/en
+    https://patents.google.com/patent/US12101388B2/en
     https://patents.google.com/patent/US20240419416A1/en
+    https://patents.google.com/patent/US20260368281A1/en
 
   Open Markets Initiative website:
     https://openmarketsinitiative.com
@@ -45,13 +46,61 @@
   <xs:complexType name="clientDirectPacket_t">
     <xs:sequence>
       <xs:element name="packetHeader" type="tns:packetHeader_t" />
-      <xs:element name="messageHeader" type="tns:messageHeader_t" />
-      <xs:element name="clientMessagePayload">
+      <xs:element name="clientPacketBody">
         <xs:annotation>
           <xs:appinfo source="http://www.ogf.org/dfdl/">
-            <dfdl:element lengthKind="explicit" length="{ ../packetHeader/packetLength - 62 }" />
+            <dfdl:element lengthKind="explicit" length="{ ../packetHeader/packetLength - 6 }" />
           </xs:appinfo>
         </xs:annotation>
+        <xs:complexType>
+          <xs:choice>
+            <xs:annotation>
+              <xs:appinfo source="http://www.ogf.org/dfdl/">
+                <dfdl:choice choiceLengthKind="implicit" />
+              </xs:appinfo>
+            </xs:annotation>
+            <xs:element name="clientRegistrationPacket" type="tns:clientRegistrationPacket_t">
+              <xs:annotation>
+                <xs:appinfo source="http://www.ogf.org/dfdl/">
+                  <dfdl:discriminator test="{ xs:string(./messageHeader/transactionCode) eq '23008' }" />
+                </xs:appinfo>
+              </xs:annotation>
+            </xs:element>
+            <xs:element name="clientSessionPacket" type="tns:clientSessionPacket_t" />
+          </xs:choice>
+        </xs:complexType>
+      </xs:element>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="packetHeader_t">
+    <xs:sequence>
+      <xs:element name="packetLength" type="xs:unsignedShort">
+        <xs:annotation>
+          <xs:appinfo source="http://www.ogf.org/dfdl/">
+            <dfdl:element representation="binary" binaryNumberRep="binary" byteOrder="bigEndian" lengthKind="explicit" length="2" />
+          </xs:appinfo>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="packetSequenceNumber" type="xs:unsignedInt">
+        <xs:annotation>
+          <xs:appinfo source="http://www.ogf.org/dfdl/">
+            <dfdl:element representation="binary" binaryNumberRep="binary" byteOrder="bigEndian" lengthKind="explicit" length="4" />
+          </xs:appinfo>
+        </xs:annotation>
+      </xs:element>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="clientRegistrationPacket_t">
+    <xs:sequence>
+      <xs:element name="registrationChecksum" type="xs:hexBinary">
+        <xs:annotation>
+          <xs:appinfo source="http://www.ogf.org/dfdl/">
+            <dfdl:element representation="binary" lengthKind="explicit" length="16" />
+          </xs:appinfo>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="messageHeader" type="tns:messageHeader_t" />
+      <xs:element name="clientMessagePayload">
         <xs:complexType>
           <xs:choice>
             <xs:annotation>
@@ -235,31 +284,6 @@
             </xs:element>
           </xs:choice>
         </xs:complexType>
-      </xs:element>
-    </xs:sequence>
-  </xs:complexType>
-  <xs:complexType name="packetHeader_t">
-    <xs:sequence>
-      <xs:element name="packetLength" type="xs:unsignedShort">
-        <xs:annotation>
-          <xs:appinfo source="http://www.ogf.org/dfdl/">
-            <dfdl:element representation="binary" binaryNumberRep="binary" byteOrder="bigEndian" lengthKind="explicit" length="2" />
-          </xs:appinfo>
-        </xs:annotation>
-      </xs:element>
-      <xs:element name="packetSequenceNumber" type="xs:unsignedInt">
-        <xs:annotation>
-          <xs:appinfo source="http://www.ogf.org/dfdl/">
-            <dfdl:element representation="binary" binaryNumberRep="binary" byteOrder="bigEndian" lengthKind="explicit" length="4" />
-          </xs:appinfo>
-        </xs:annotation>
-      </xs:element>
-      <xs:element name="checksum" type="xs:hexBinary">
-        <xs:annotation>
-          <xs:appinfo source="http://www.ogf.org/dfdl/">
-            <dfdl:element representation="binary" lengthKind="explicit" length="16" />
-          </xs:appinfo>
-        </xs:annotation>
       </xs:element>
     </xs:sequence>
   </xs:complexType>
@@ -5161,6 +5185,203 @@
       </xs:element>
     </xs:sequence>
   </xs:complexType>
+  <xs:complexType name="clientSessionPacket_t">
+    <xs:sequence>
+      <xs:element name="checksum" type="xs:hexBinary">
+        <xs:annotation>
+          <xs:appinfo source="http://www.ogf.org/dfdl/">
+            <dfdl:element representation="binary" lengthKind="explicit" length="16" />
+          </xs:appinfo>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="messageHeader" type="tns:messageHeader_t" />
+      <xs:element name="clientMessagePayload">
+        <xs:complexType>
+          <xs:choice>
+            <xs:annotation>
+              <xs:appinfo source="http://www.ogf.org/dfdl/">
+                <dfdl:choice choiceLengthKind="implicit" choiceDispatchKey="{ xs:string(../messageHeader/transactionCode) }" />
+              </xs:appinfo>
+            </xs:annotation>
+            <xs:element name="signOnRequestInMessage" type="tns:signOnRequestInMessage_t">
+              <xs:annotation>
+                <xs:appinfo source="http://www.ogf.org/dfdl/">
+                  <dfdl:element choiceBranchKey="2300" />
+                </xs:appinfo>
+              </xs:annotation>
+            </xs:element>
+            <xs:element name="systemInformationInMessage" type="tns:systemInformationInMessage_t">
+              <xs:annotation>
+                <xs:appinfo source="http://www.ogf.org/dfdl/">
+                  <dfdl:element choiceBranchKey="1600" />
+                </xs:appinfo>
+              </xs:annotation>
+            </xs:element>
+            <xs:element name="gatewayRouterRequestMessage" type="tns:gatewayRouterRequestMessage_t">
+              <xs:annotation>
+                <xs:appinfo source="http://www.ogf.org/dfdl/">
+                  <dfdl:element choiceBranchKey="2400" />
+                </xs:appinfo>
+              </xs:annotation>
+            </xs:element>
+            <xs:element name="signOffRequestInMessage">
+              <xs:annotation>
+                <xs:appinfo source="http://www.ogf.org/dfdl/">
+                  <dfdl:element choiceBranchKey="2320" />
+                </xs:appinfo>
+              </xs:annotation>
+              <xs:complexType>
+                <xs:sequence />
+              </xs:complexType>
+            </xs:element>
+            <xs:element name="updateLocalDatabaseInMessage" type="tns:updateLocalDatabaseInMessage_t">
+              <xs:annotation>
+                <xs:appinfo source="http://www.ogf.org/dfdl/">
+                  <dfdl:element choiceBranchKey="7300" />
+                </xs:appinfo>
+              </xs:annotation>
+            </xs:element>
+            <xs:element name="downloadRequestMessage" type="tns:downloadRequestMessage_t">
+              <xs:annotation>
+                <xs:appinfo source="http://www.ogf.org/dfdl/">
+                  <dfdl:element choiceBranchKey="7000" />
+                </xs:appinfo>
+              </xs:annotation>
+            </xs:element>
+            <xs:element name="orderEntryRequestMessage" type="tns:orderEntryRequestMessage_t">
+              <xs:annotation>
+                <xs:appinfo source="http://www.ogf.org/dfdl/">
+                  <dfdl:element choiceBranchKey="2000" />
+                </xs:appinfo>
+              </xs:annotation>
+            </xs:element>
+            <xs:element name="orderModificationRequestMessage" type="tns:orderModificationRequestMessage_t">
+              <xs:annotation>
+                <xs:appinfo source="http://www.ogf.org/dfdl/">
+                  <dfdl:element choiceBranchKey="2040" />
+                </xs:appinfo>
+              </xs:annotation>
+            </xs:element>
+            <xs:element name="orderCancellationRequestMessage" type="tns:orderCancellationRequestMessage_t">
+              <xs:annotation>
+                <xs:appinfo source="http://www.ogf.org/dfdl/">
+                  <dfdl:element choiceBranchKey="2070" />
+                </xs:appinfo>
+              </xs:annotation>
+            </xs:element>
+            <xs:element name="killSwitchRequestMessage" type="tns:killSwitchRequestMessage_t">
+              <xs:annotation>
+                <xs:appinfo source="http://www.ogf.org/dfdl/">
+                  <dfdl:element choiceBranchKey="2062" />
+                </xs:appinfo>
+              </xs:annotation>
+            </xs:element>
+            <xs:element name="priceModificationMessage" type="tns:priceModificationMessage_t">
+              <xs:annotation>
+                <xs:appinfo source="http://www.ogf.org/dfdl/">
+                  <dfdl:element choiceBranchKey="2013 20406" />
+                </xs:appinfo>
+              </xs:annotation>
+            </xs:element>
+            <xs:element name="tradeInquiryMessage" type="tns:tradeInquiryMessage_t">
+              <xs:annotation>
+                <xs:appinfo source="http://www.ogf.org/dfdl/">
+                  <dfdl:element choiceBranchKey="5445 5440 5441 2223" />
+                </xs:appinfo>
+              </xs:annotation>
+            </xs:element>
+            <xs:element name="spreadOrderEntryMessage" type="tns:spreadOrderEntryMessage_t">
+              <xs:annotation>
+                <xs:appinfo source="http://www.ogf.org/dfdl/">
+                  <dfdl:element choiceBranchKey="2100 2102 2104 2106 2118 2124 2125 2126 2127 2130 2131 2132 2133 2136 2154 2155 2156 9004 20408 20410 20412 20414 20416" />
+                </xs:appinfo>
+              </xs:annotation>
+            </xs:element>
+            <xs:element name="secureBoxRegistrationRequestInMessage" type="tns:secureBoxRegistrationRequestInMessage_t">
+              <xs:annotation>
+                <xs:appinfo source="http://www.ogf.org/dfdl/">
+                  <dfdl:element choiceBranchKey="23008" />
+                </xs:appinfo>
+              </xs:annotation>
+            </xs:element>
+            <xs:element name="boxSignOnRequestInMessage" type="tns:boxSignOnRequestInMessage_t">
+              <xs:annotation>
+                <xs:appinfo source="http://www.ogf.org/dfdl/">
+                  <dfdl:element choiceBranchKey="23000" />
+                </xs:appinfo>
+              </xs:annotation>
+            </xs:element>
+            <xs:element name="heartbeatMessage">
+              <xs:annotation>
+                <xs:appinfo source="http://www.ogf.org/dfdl/">
+                  <dfdl:element choiceBranchKey="23506" />
+                </xs:appinfo>
+              </xs:annotation>
+              <xs:complexType>
+                <xs:sequence />
+              </xs:complexType>
+            </xs:element>
+            <xs:element name="boxSignOffMessage" type="tns:boxSignOffMessage_t">
+              <xs:annotation>
+                <xs:appinfo source="http://www.ogf.org/dfdl/">
+                  <dfdl:element choiceBranchKey="20322" />
+                </xs:appinfo>
+              </xs:annotation>
+            </xs:element>
+            <xs:element name="branchOrderValueLimitUpdateMessage" type="tns:branchOrderValueLimitUpdateMessage_t">
+              <xs:annotation>
+                <xs:appinfo source="http://www.ogf.org/dfdl/">
+                  <dfdl:element choiceBranchKey="5716" />
+                </xs:appinfo>
+              </xs:annotation>
+            </xs:element>
+            <xs:element name="userOrderValueLimitUpdateMessage" type="tns:userOrderValueLimitUpdateMessage_t">
+              <xs:annotation>
+                <xs:appinfo source="http://www.ogf.org/dfdl/">
+                  <dfdl:element choiceBranchKey="5730" />
+                </xs:appinfo>
+              </xs:annotation>
+            </xs:element>
+            <xs:element name="normalOrderLimitUpdateMessage" type="tns:normalOrderLimitUpdateMessage_t">
+              <xs:annotation>
+                <xs:appinfo source="http://www.ogf.org/dfdl/">
+                  <dfdl:element choiceBranchKey="5732" />
+                </xs:appinfo>
+              </xs:annotation>
+            </xs:element>
+            <xs:element name="resetUserPasswordMessage" type="tns:resetUserPasswordMessage_t">
+              <xs:annotation>
+                <xs:appinfo source="http://www.ogf.org/dfdl/">
+                  <dfdl:element choiceBranchKey="5740" />
+                </xs:appinfo>
+              </xs:annotation>
+            </xs:element>
+            <xs:element name="collateralUserStatusChangeRequestMessage" type="tns:collateralUserStatusChangeRequestMessage_t">
+              <xs:annotation>
+                <xs:appinfo source="http://www.ogf.org/dfdl/">
+                  <dfdl:element choiceBranchKey="5744" />
+                </xs:appinfo>
+              </xs:annotation>
+            </xs:element>
+            <xs:element name="userTradeModifyCancelStatusChangeRequestMessage" type="tns:userTradeModifyCancelStatusChangeRequestMessage_t">
+              <xs:annotation>
+                <xs:appinfo source="http://www.ogf.org/dfdl/">
+                  <dfdl:element choiceBranchKey="5738" />
+                </xs:appinfo>
+              </xs:annotation>
+            </xs:element>
+            <xs:element name="userAddressUnlockRequestMessage" type="tns:userAddressUnlockRequestMessage_t">
+              <xs:annotation>
+                <xs:appinfo source="http://www.ogf.org/dfdl/">
+                  <dfdl:element choiceBranchKey="5427" />
+                </xs:appinfo>
+              </xs:annotation>
+            </xs:element>
+          </xs:choice>
+        </xs:complexType>
+      </xs:element>
+    </xs:sequence>
+  </xs:complexType>
   <xs:complexType name="serverPacket_t">
     <xs:sequence>
       <xs:element name="serverDirectPacket" type="tns:serverDirectPacket_t" />
@@ -5169,13 +5390,43 @@
   <xs:complexType name="serverDirectPacket_t">
     <xs:sequence>
       <xs:element name="packetHeader" type="tns:packetHeader_t" />
-      <xs:element name="messageHeader" type="tns:messageHeader_t" />
-      <xs:element name="serverMessagePayload">
+      <xs:element name="serverPacketBody">
         <xs:annotation>
           <xs:appinfo source="http://www.ogf.org/dfdl/">
-            <dfdl:element lengthKind="explicit" length="{ ../packetHeader/packetLength - 62 }" />
+            <dfdl:element lengthKind="explicit" length="{ ../packetHeader/packetLength - 6 }" />
           </xs:appinfo>
         </xs:annotation>
+        <xs:complexType>
+          <xs:choice>
+            <xs:annotation>
+              <xs:appinfo source="http://www.ogf.org/dfdl/">
+                <dfdl:choice choiceLengthKind="implicit" />
+              </xs:appinfo>
+            </xs:annotation>
+            <xs:element name="serverRegistrationPacket" type="tns:serverRegistrationPacket_t">
+              <xs:annotation>
+                <xs:appinfo source="http://www.ogf.org/dfdl/">
+                  <dfdl:discriminator test="{ xs:string(./messageHeader/transactionCode) eq '23009' }" />
+                </xs:appinfo>
+              </xs:annotation>
+            </xs:element>
+            <xs:element name="serverSessionPacket" type="tns:serverSessionPacket_t" />
+          </xs:choice>
+        </xs:complexType>
+      </xs:element>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="serverRegistrationPacket_t">
+    <xs:sequence>
+      <xs:element name="registrationChecksum" type="xs:hexBinary">
+        <xs:annotation>
+          <xs:appinfo source="http://www.ogf.org/dfdl/">
+            <dfdl:element representation="binary" lengthKind="explicit" length="16" />
+          </xs:appinfo>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="messageHeader" type="tns:messageHeader_t" />
+      <xs:element name="serverMessagePayload">
         <xs:complexType>
           <xs:choice>
             <xs:annotation>
@@ -8760,6 +9011,283 @@
               <xs:annotation>
                 <xs:appinfo source="http://www.ogf.org/dfdl/">
                   <dfdl:element choiceBranchKey="480" />
+                </xs:appinfo>
+              </xs:annotation>
+            </xs:element>
+          </xs:choice>
+        </xs:complexType>
+      </xs:element>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="serverSessionPacket_t">
+    <xs:sequence>
+      <xs:element name="checksum" type="xs:hexBinary">
+        <xs:annotation>
+          <xs:appinfo source="http://www.ogf.org/dfdl/">
+            <dfdl:element representation="binary" lengthKind="explicit" length="16" />
+          </xs:appinfo>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="messageHeader" type="tns:messageHeader_t" />
+      <xs:element name="serverMessagePayload">
+        <xs:complexType>
+          <xs:choice>
+            <xs:annotation>
+              <xs:appinfo source="http://www.ogf.org/dfdl/">
+                <dfdl:choice choiceLengthKind="implicit" choiceDispatchKey="{ xs:string(../messageHeader/transactionCode) }" />
+              </xs:appinfo>
+            </xs:annotation>
+            <xs:element name="signOnRequestOutMessage" type="tns:signOnRequestOutMessage_t">
+              <xs:annotation>
+                <xs:appinfo source="http://www.ogf.org/dfdl/">
+                  <dfdl:element choiceBranchKey="2301" />
+                </xs:appinfo>
+              </xs:annotation>
+            </xs:element>
+            <xs:element name="signOffRequestOutMessage" type="tns:signOffRequestOutMessage_t">
+              <xs:annotation>
+                <xs:appinfo source="http://www.ogf.org/dfdl/">
+                  <dfdl:element choiceBranchKey="2321" />
+                </xs:appinfo>
+              </xs:annotation>
+            </xs:element>
+            <xs:element name="systemInformationOutMessage" type="tns:systemInformationOutMessage_t">
+              <xs:annotation>
+                <xs:appinfo source="http://www.ogf.org/dfdl/">
+                  <dfdl:element choiceBranchKey="1601" />
+                </xs:appinfo>
+              </xs:annotation>
+            </xs:element>
+            <xs:element name="gatewayRouterResponseMessage" type="tns:gatewayRouterResponseMessage_t">
+              <xs:annotation>
+                <xs:appinfo source="http://www.ogf.org/dfdl/">
+                  <dfdl:element choiceBranchKey="2401" />
+                </xs:appinfo>
+              </xs:annotation>
+            </xs:element>
+            <xs:element name="updateLocalDatabaseHeaderMessage" type="tns:updateLocalDatabaseHeaderMessage_t">
+              <xs:annotation>
+                <xs:appinfo source="http://www.ogf.org/dfdl/">
+                  <dfdl:element choiceBranchKey="7307" />
+                </xs:appinfo>
+              </xs:annotation>
+            </xs:element>
+            <xs:element name="updateLocalDatabaseTrailerMessage" type="tns:updateLocalDatabaseTrailerMessage_t">
+              <xs:annotation>
+                <xs:appinfo source="http://www.ogf.org/dfdl/">
+                  <dfdl:element choiceBranchKey="7308" />
+                </xs:appinfo>
+              </xs:annotation>
+            </xs:element>
+            <xs:element name="updateLocalDatabaseDataMessage" type="tns:updateLocalDatabaseDataMessage_t">
+              <xs:annotation>
+                <xs:appinfo source="http://www.ogf.org/dfdl/">
+                  <dfdl:element choiceBranchKey="7304" />
+                </xs:appinfo>
+              </xs:annotation>
+            </xs:element>
+            <xs:element name="headerRecordMessage">
+              <xs:annotation>
+                <xs:appinfo source="http://www.ogf.org/dfdl/">
+                  <dfdl:element choiceBranchKey="7011" />
+                </xs:appinfo>
+              </xs:annotation>
+              <xs:complexType>
+                <xs:sequence />
+              </xs:complexType>
+            </xs:element>
+            <xs:element name="messageRecordMessage" type="tns:messageRecordMessage_t">
+              <xs:annotation>
+                <xs:appinfo source="http://www.ogf.org/dfdl/">
+                  <dfdl:element choiceBranchKey="7021" />
+                </xs:appinfo>
+              </xs:annotation>
+            </xs:element>
+            <xs:element name="trailerRecordMessage">
+              <xs:annotation>
+                <xs:appinfo source="http://www.ogf.org/dfdl/">
+                  <dfdl:element choiceBranchKey="7031" />
+                </xs:appinfo>
+              </xs:annotation>
+              <xs:complexType>
+                <xs:sequence />
+              </xs:complexType>
+            </xs:element>
+            <xs:element name="orderConfirmationMessage" type="tns:orderConfirmationMessage_t">
+              <xs:annotation>
+                <xs:appinfo source="http://www.ogf.org/dfdl/">
+                  <dfdl:element choiceBranchKey="2073" />
+                </xs:appinfo>
+              </xs:annotation>
+            </xs:element>
+            <xs:element name="orderModificationConfirmationMessage" type="tns:orderModificationConfirmationMessage_t">
+              <xs:annotation>
+                <xs:appinfo source="http://www.ogf.org/dfdl/">
+                  <dfdl:element choiceBranchKey="2074" />
+                </xs:appinfo>
+              </xs:annotation>
+            </xs:element>
+            <xs:element name="orderResponseMessage" type="tns:orderResponseMessage_t">
+              <xs:annotation>
+                <xs:appinfo source="http://www.ogf.org/dfdl/">
+                  <dfdl:element choiceBranchKey="2012 2042 2072 2170 2231 9002" />
+                </xs:appinfo>
+              </xs:annotation>
+            </xs:element>
+            <xs:element name="tradeConfirmationMessage" type="tns:tradeConfirmationMessage_t">
+              <xs:annotation>
+                <xs:appinfo source="http://www.ogf.org/dfdl/">
+                  <dfdl:element choiceBranchKey="2222 2212 2282 2286 2287 2288" />
+                </xs:appinfo>
+              </xs:annotation>
+            </xs:element>
+            <xs:element name="userOrderLimitUpdateMessage" type="tns:userOrderLimitUpdateMessage_t">
+              <xs:annotation>
+                <xs:appinfo source="http://www.ogf.org/dfdl/">
+                  <dfdl:element choiceBranchKey="5731" />
+                </xs:appinfo>
+              </xs:annotation>
+            </xs:element>
+            <xs:element name="dealerLimitUpdateMessage" type="tns:dealerLimitUpdateMessage_t">
+              <xs:annotation>
+                <xs:appinfo source="http://www.ogf.org/dfdl/">
+                  <dfdl:element choiceBranchKey="5733" />
+                </xs:appinfo>
+              </xs:annotation>
+            </xs:element>
+            <xs:element name="spreadOrderLimitUpdateMessage" type="tns:spreadOrderLimitUpdateMessage_t">
+              <xs:annotation>
+                <xs:appinfo source="http://www.ogf.org/dfdl/">
+                  <dfdl:element choiceBranchKey="5772" />
+                </xs:appinfo>
+              </xs:annotation>
+            </xs:element>
+            <xs:element name="controlMessageToTraderMessage" type="tns:controlMessageToTraderMessage_t">
+              <xs:annotation>
+                <xs:appinfo source="http://www.ogf.org/dfdl/">
+                  <dfdl:element choiceBranchKey="5295" />
+                </xs:appinfo>
+              </xs:annotation>
+            </xs:element>
+            <xs:element name="marketStatisticsReportMessage" type="tns:marketStatisticsReportMessage_t">
+              <xs:annotation>
+                <xs:appinfo source="http://www.ogf.org/dfdl/">
+                  <dfdl:element choiceBranchKey="1833" />
+                </xs:appinfo>
+              </xs:annotation>
+            </xs:element>
+            <xs:element name="enhancedMarketStatisticsReportMessage" type="tns:enhancedMarketStatisticsReportMessage_t">
+              <xs:annotation>
+                <xs:appinfo source="http://www.ogf.org/dfdl/">
+                  <dfdl:element choiceBranchKey="11833" />
+                </xs:appinfo>
+              </xs:annotation>
+            </xs:element>
+            <xs:element name="marketIndexReportMessage" type="tns:marketIndexReportMessage_t">
+              <xs:annotation>
+                <xs:appinfo source="http://www.ogf.org/dfdl/">
+                  <dfdl:element choiceBranchKey="1836" />
+                </xs:appinfo>
+              </xs:annotation>
+            </xs:element>
+            <xs:element name="industryIndexReportMessage" type="tns:industryIndexReportMessage_t">
+              <xs:annotation>
+                <xs:appinfo source="http://www.ogf.org/dfdl/">
+                  <dfdl:element choiceBranchKey="1837" />
+                </xs:appinfo>
+              </xs:annotation>
+            </xs:element>
+            <xs:element name="sectorIndexReportMessage" type="tns:sectorIndexReportMessage_t">
+              <xs:annotation>
+                <xs:appinfo source="http://www.ogf.org/dfdl/">
+                  <dfdl:element choiceBranchKey="1838" />
+                </xs:appinfo>
+              </xs:annotation>
+            </xs:element>
+            <xs:element name="spreadBhavcopyMessage" type="tns:spreadBhavcopyMessage_t">
+              <xs:annotation>
+                <xs:appinfo source="http://www.ogf.org/dfdl/">
+                  <dfdl:element choiceBranchKey="1862" />
+                </xs:appinfo>
+              </xs:annotation>
+            </xs:element>
+            <xs:element name="globalIndicesMessage" type="tns:globalIndicesMessage_t">
+              <xs:annotation>
+                <xs:appinfo source="http://www.ogf.org/dfdl/">
+                  <dfdl:element choiceBranchKey="7732" />
+                </xs:appinfo>
+              </xs:annotation>
+            </xs:element>
+            <xs:element name="globalContractsMessage" type="tns:globalContractsMessage_t">
+              <xs:annotation>
+                <xs:appinfo source="http://www.ogf.org/dfdl/">
+                  <dfdl:element choiceBranchKey="7733" />
+                </xs:appinfo>
+              </xs:annotation>
+            </xs:element>
+            <xs:element name="secureBoxRegistrationResponseOutMessage">
+              <xs:annotation>
+                <xs:appinfo source="http://www.ogf.org/dfdl/">
+                  <dfdl:element choiceBranchKey="23009" />
+                </xs:appinfo>
+              </xs:annotation>
+              <xs:complexType>
+                <xs:sequence />
+              </xs:complexType>
+            </xs:element>
+            <xs:element name="boxSignOnRequestOutMessage" type="tns:boxSignOnRequestOutMessage_t">
+              <xs:annotation>
+                <xs:appinfo source="http://www.ogf.org/dfdl/">
+                  <dfdl:element choiceBranchKey="23001" />
+                </xs:appinfo>
+              </xs:annotation>
+            </xs:element>
+            <xs:element name="contingencyBroadcastMessage" type="tns:contingencyBroadcastMessage_t">
+              <xs:annotation>
+                <xs:appinfo source="http://www.ogf.org/dfdl/">
+                  <dfdl:element choiceBranchKey="5294" />
+                </xs:appinfo>
+              </xs:annotation>
+            </xs:element>
+            <xs:element name="collateralUserStatusChangeResponseMessage" type="tns:collateralUserStatusChangeResponseMessage_t">
+              <xs:annotation>
+                <xs:appinfo source="http://www.ogf.org/dfdl/">
+                  <dfdl:element choiceBranchKey="5745" />
+                </xs:appinfo>
+              </xs:annotation>
+            </xs:element>
+            <xs:element name="userTradeModifyCancelStatusChangeResponseMessage" type="tns:userTradeModifyCancelStatusChangeResponseMessage_t">
+              <xs:annotation>
+                <xs:appinfo source="http://www.ogf.org/dfdl/">
+                  <dfdl:element choiceBranchKey="5739" />
+                </xs:appinfo>
+              </xs:annotation>
+            </xs:element>
+            <xs:element name="userAddressUnlockConfirmMessage" type="tns:userAddressUnlockConfirmMessage_t">
+              <xs:annotation>
+                <xs:appinfo source="http://www.ogf.org/dfdl/">
+                  <dfdl:element choiceBranchKey="5428" />
+                </xs:appinfo>
+              </xs:annotation>
+            </xs:element>
+            <xs:element name="userAddressUnlockApproveMessage" type="tns:userAddressUnlockApproveMessage_t">
+              <xs:annotation>
+                <xs:appinfo source="http://www.ogf.org/dfdl/">
+                  <dfdl:element choiceBranchKey="5483" />
+                </xs:appinfo>
+              </xs:annotation>
+            </xs:element>
+            <xs:element name="giveupConfirmationMessage" type="tns:giveupConfirmationMessage_t">
+              <xs:annotation>
+                <xs:appinfo source="http://www.ogf.org/dfdl/">
+                  <dfdl:element choiceBranchKey="4506 4507" />
+                </xs:appinfo>
+              </xs:annotation>
+            </xs:element>
+            <xs:element name="orderCancellationConfirmationMessage" type="tns:orderCancellationConfirmationMessage_t">
+              <xs:annotation>
+                <xs:appinfo source="http://www.ogf.org/dfdl/">
+                  <dfdl:element choiceBranchKey="2075" />
                 </xs:appinfo>
               </xs:annotation>
             </xs:element>
