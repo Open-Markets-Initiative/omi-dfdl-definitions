@@ -54,7 +54,13 @@
             </xs:appinfo>
           </xs:annotation>
         </xs:element>
-        <xs:element name="tagInformation" type="tns:tagInformation_t" />
+        <xs:element name="tagInformation" type="tns:tagInformation_t" minOccurs="0" maxOccurs="unbounded">
+          <xs:annotation>
+            <xs:appinfo source="http://www.ogf.org/dfdl/">
+              <dfdl:element occursCountKind="implicit" />
+            </xs:appinfo>
+          </xs:annotation>
+        </xs:element>
       </xs:sequence>
     </xs:complexType>
   </xs:element>
@@ -148,21 +154,21 @@
             <xs:element name="stockIssueCode" type="tns:stockIssueCode_t" minOccurs="0" maxOccurs="1">
               <xs:annotation>
                 <xs:appinfo source="http://www.ogf.org/dfdl/">
-                  <dfdl:element occursCountKind="expression" occursCount="{ if (fn:substring-before(fn:concat(xs:string(../../issueClassification/issueClassificationLargeClassification), ' '), ' ') eq '01') then 1 else 0 }" />
+                  <dfdl:element occursCountKind="expression" occursCount="{ if (fn:substring-before(fn:concat((if (fn:nilled(../../issueClassification/issueClassificationLargeClassification)) then '  ' else xs:string(../../issueClassification/issueClassificationLargeClassification)), ' '), ' ') eq '01') then 1 else 0 }" />
                 </xs:appinfo>
               </xs:annotation>
             </xs:element>
             <xs:element name="cbIssueCode" type="tns:cbIssueCode_t" minOccurs="0" maxOccurs="1">
               <xs:annotation>
                 <xs:appinfo source="http://www.ogf.org/dfdl/">
-                  <dfdl:element occursCountKind="expression" occursCount="{ if (fn:substring-before(fn:concat(xs:string(../../issueClassification/issueClassificationLargeClassification), ' '), ' ') eq '02') then 1 else 0 }" />
+                  <dfdl:element occursCountKind="expression" occursCount="{ if (fn:substring-before(fn:concat((if (fn:nilled(../../issueClassification/issueClassificationLargeClassification)) then '  ' else xs:string(../../issueClassification/issueClassificationLargeClassification)), ' '), ' ') eq '02') then 1 else 0 }" />
                 </xs:appinfo>
               </xs:annotation>
             </xs:element>
             <xs:element name="blankIssueCode" type="xs:string" minOccurs="0" maxOccurs="1">
               <xs:annotation>
                 <xs:appinfo source="http://www.ogf.org/dfdl/">
-                  <dfdl:element representation="text" encoding="ASCII" lengthKind="explicit" length="12" occursCountKind="expression" occursCount="{ if (fn:not(fn:substring-before(fn:concat(xs:string(../../issueClassification/issueClassificationLargeClassification), ' '), ' ') eq '01' or fn:substring-before(fn:concat(xs:string(../../issueClassification/issueClassificationLargeClassification), ' '), ' ') eq '02')) then 1 else 0 }" />
+                  <dfdl:element representation="text" encoding="ASCII" lengthKind="explicit" length="12" occursCountKind="expression" occursCount="{ if (fn:not(fn:substring-before(fn:concat((if (fn:nilled(../../issueClassification/issueClassificationLargeClassification)) then '  ' else xs:string(../../issueClassification/issueClassificationLargeClassification)), ' '), ' ') eq '01' or fn:substring-before(fn:concat((if (fn:nilled(../../issueClassification/issueClassificationLargeClassification)) then '  ' else xs:string(../../issueClassification/issueClassificationLargeClassification)), ' '), ' ') eq '02')) then 1 else 0 }" />
                 </xs:appinfo>
               </xs:annotation>
             </xs:element>
@@ -862,6 +868,24 @@
             <dfdl:element representation="text" encoding="ASCII" lengthKind="explicit" length="14" />
           </xs:appinfo>
         </xs:annotation>
+      </xs:element>
+      <xs:element name="priceValueReal" minOccurs="0" maxOccurs="1">
+        <xs:annotation>
+          <xs:appinfo source="http://www.ogf.org/dfdl/">
+            <dfdl:element occursCountKind="expression" occursCount="{ if (fn:substring(xs:string(../priceValue), fn:string-length(xs:string(../priceValue)), 1) ge '0' and fn:substring(xs:string(../priceValue), fn:string-length(xs:string(../priceValue)), 1) le '9') then 1 else 0 }" />
+          </xs:appinfo>
+        </xs:annotation>
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="value" type="xs:decimal">
+              <xs:annotation>
+                <xs:appinfo source="http://www.ogf.org/dfdl/">
+                  <dfdl:element inputValueCalc="{ xs:decimal(../../priceValue) div 10000 }" />
+                </xs:appinfo>
+              </xs:annotation>
+            </xs:element>
+          </xs:sequence>
+        </xs:complexType>
       </xs:element>
       <xs:element name="sign">
         <xs:annotation>
