@@ -34,6 +34,8 @@
   <xs:annotation>
     <xs:appinfo source="http://www.ogf.org/dfdl/">
       <dfdl:format byteOrder="littleEndian" bitOrder="mostSignificantBitFirst" representation="binary" binaryNumberRep="binary" lengthKind="implicit" lengthUnits="bytes" encoding="ASCII" encodingErrorPolicy="replace" initiator="" terminator="" separator="" separatorPosition="infix" separatorSuppressionPolicy="anyEmpty" sequenceKind="ordered" initiatedContent="no" leadingSkip="0" trailingSkip="0" alignment="1" alignmentUnits="bytes" fillByte="%#r00;" ignoreCase="no" occursCountKind="implicit" truncateSpecifiedLengthString="no" textBidi="no" floating="no" textPadKind="none" textTrimKind="none" escapeSchemeRef="" />
+      <dfdl:defineVariable name="notUsedGroupLength" type="xs:int" />
+      <dfdl:defineVariable name="otherNotUsedGroupLength" type="xs:int" />
       <dfdl:defineVariable name="statedBlockLength" type="xs:int" defaultValue="0" />
     </xs:appinfo>
   </xs:annotation>
@@ -1866,12 +1868,60 @@
   </xs:complexType>
   <xs:complexType name="notUsedGroups_t">
     <xs:sequence>
-      <xs:element name="groupSizeEncoding" type="tns:groupSizeEncoding_t" />
+      <xs:element name="groupSizeEncoding" type="tns:groupSizeEncoding_t">
+        <xs:annotation>
+          <xs:appinfo source="http://www.ogf.org/dfdl/">
+            <dfdl:setVariable ref="tns:notUsedGroupLength" value="{ blockLengthShort }" />
+          </xs:appinfo>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="notUsedGroup" type="tns:notUsedGroup_t" maxOccurs="unbounded">
+        <xs:annotation>
+          <xs:appinfo source="http://www.ogf.org/dfdl/">
+            <dfdl:element occursCountKind="expression" occursCount="{ ../groupSizeEncoding/numInGroup }" />
+          </xs:appinfo>
+        </xs:annotation>
+      </xs:element>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="notUsedGroup_t">
+    <xs:sequence>
+      <xs:element name="blockExtension" type="xs:hexBinary">
+        <xs:annotation>
+          <xs:appinfo source="http://www.ogf.org/dfdl/">
+            <dfdl:element lengthKind="explicit" length="{ ../../groupSizeEncoding/blockLengthShort }" />
+          </xs:appinfo>
+        </xs:annotation>
+      </xs:element>
     </xs:sequence>
   </xs:complexType>
   <xs:complexType name="otherNotUsedGroups_t">
     <xs:sequence>
-      <xs:element name="groupSizeEncoding" type="tns:groupSizeEncoding_t" />
+      <xs:element name="groupSizeEncoding" type="tns:groupSizeEncoding_t">
+        <xs:annotation>
+          <xs:appinfo source="http://www.ogf.org/dfdl/">
+            <dfdl:setVariable ref="tns:otherNotUsedGroupLength" value="{ blockLengthShort }" />
+          </xs:appinfo>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="otherNotUsedGroup" type="tns:otherNotUsedGroup_t" maxOccurs="unbounded">
+        <xs:annotation>
+          <xs:appinfo source="http://www.ogf.org/dfdl/">
+            <dfdl:element occursCountKind="expression" occursCount="{ ../groupSizeEncoding/numInGroup }" />
+          </xs:appinfo>
+        </xs:annotation>
+      </xs:element>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="otherNotUsedGroup_t">
+    <xs:sequence>
+      <xs:element name="blockExtension" type="xs:hexBinary">
+        <xs:annotation>
+          <xs:appinfo source="http://www.ogf.org/dfdl/">
+            <dfdl:element lengthKind="explicit" length="{ ../../groupSizeEncoding/blockLengthShort }" />
+          </xs:appinfo>
+        </xs:annotation>
+      </xs:element>
     </xs:sequence>
   </xs:complexType>
   <xs:complexType name="additionalInfosGroups_t">
