@@ -7,9 +7,12 @@ import unittest
 
 sys.path.insert(0, ".github/tests")
 
+import canonical
 import payloads
 
 SCHEMA = "blueoceanats/memoirdepthfeed/BlueEquities_MemoirDepthFeed_v1_3.dfdl.xsd"
+VALUES = ".github/tests/values/blueequities_memoirdepthfeed_v1_3"
+MAP = canonical.load(VALUES, "map.json")
 PARSER = os.path.join(os.environ.get("RUNNER_TEMP", "/tmp"), "blueequities_memoirdepthfeed_v1_3.parser")
 DAFFODIL = os.environ.get("DAFFODIL", "daffodil")
 
@@ -20,69 +23,106 @@ class BlueequitiesMemoirdepthfeedV13Tests(unittest.TestCase):
     def setUpClass(cls):
         subprocess.run([DAFFODIL, "save-parser", "-s", SCHEMA, "-r", "packet", PARSER], check=True)
 
+    def parse(self, parser, root, payload, values):
+        """Parse one payload, and hold every value daffodil read to the model's. True when the model lists values for it."""
+        data = os.path.join(os.environ.get("RUNNER_TEMP", "/tmp"), "payload.bin")
+        infoset = os.path.join(os.environ.get("RUNNER_TEMP", "/tmp"), "infoset.xml")
+        with open(data, "wb") as handle:
+            handle.write(payload)
+        result = subprocess.run([DAFFODIL, "parse", "-P", parser, "-o", infoset, data], capture_output=True)
+        self.assertEqual(result.returncode, 0, result.stderr.decode())
+
+        listed = canonical.expected(values, payload)
+
+        # bytes the model's own parser refuses are a shape it does not read yet: nothing to hold daffodil to
+        if listed is None or "(refused)" in listed:
+            return False
+
+        with open(infoset, encoding="utf-8") as handle:
+            problems = canonical.compare(MAP, root, listed, handle.read())
+
+        self.assertEqual(problems, [], "daffodil and the model read different values:\n  " + "\n  ".join(problems[:10]))
+        return True
+
     def test_heartbeat(self):
+        values = canonical.load(VALUES, "heartbeat.json")
+        parsed = checked = 0
         for payload in payloads.of("omi-data-packets/BlueOceanAts/BlueEquities.MemoirDepthFeed.Sbe.v1.3/Heartbeat.pcap"):
-            data = os.path.join(os.environ.get("RUNNER_TEMP", "/tmp"), "payload.bin")
-            with open(data, "wb") as handle:
-                handle.write(payload)
-            result = subprocess.run([DAFFODIL, "parse", "-P", PARSER, data], capture_output=True)
-            self.assertEqual(result.returncode, 0, result.stderr.decode())
+            parsed += 1
+            checked += self.parse(PARSER, "packet", payload, values)
+        self.assertGreater(parsed, 0, "the capture holds nothing this schema parses")
+        if values is not None and any("(refused)" not in listed for listed in values.values()):
+            self.assertGreater(checked, 0, "no payload parsed is one the model lists values for")
 
     def test_instrumentdirectorymessage(self):
+        values = canonical.load(VALUES, "instrumentdirectorymessage.json")
+        parsed = checked = 0
         for payload in payloads.of("omi-data-packets/BlueOceanAts/BlueEquities.MemoirDepthFeed.Sbe.v1.3/InstrumentDirectoryMessage.pcap"):
-            data = os.path.join(os.environ.get("RUNNER_TEMP", "/tmp"), "payload.bin")
-            with open(data, "wb") as handle:
-                handle.write(payload)
-            result = subprocess.run([DAFFODIL, "parse", "-P", PARSER, data], capture_output=True)
-            self.assertEqual(result.returncode, 0, result.stderr.decode())
+            parsed += 1
+            checked += self.parse(PARSER, "packet", payload, values)
+        self.assertGreater(parsed, 0, "the capture holds nothing this schema parses")
+        if values is not None and any("(refused)" not in listed for listed in values.values()):
+            self.assertGreater(checked, 0, "no payload parsed is one the model lists values for")
 
     def test_orderaddedmessage(self):
+        values = canonical.load(VALUES, "orderaddedmessage.json")
+        parsed = checked = 0
         for payload in payloads.of("omi-data-packets/BlueOceanAts/BlueEquities.MemoirDepthFeed.Sbe.v1.3/OrderAddedMessage.pcap"):
-            data = os.path.join(os.environ.get("RUNNER_TEMP", "/tmp"), "payload.bin")
-            with open(data, "wb") as handle:
-                handle.write(payload)
-            result = subprocess.run([DAFFODIL, "parse", "-P", PARSER, data], capture_output=True)
-            self.assertEqual(result.returncode, 0, result.stderr.decode())
+            parsed += 1
+            checked += self.parse(PARSER, "packet", payload, values)
+        self.assertGreater(parsed, 0, "the capture holds nothing this schema parses")
+        if values is not None and any("(refused)" not in listed for listed in values.values()):
+            self.assertGreater(checked, 0, "no payload parsed is one the model lists values for")
 
     def test_orderdeletedmessage(self):
+        values = canonical.load(VALUES, "orderdeletedmessage.json")
+        parsed = checked = 0
         for payload in payloads.of("omi-data-packets/BlueOceanAts/BlueEquities.MemoirDepthFeed.Sbe.v1.3/OrderDeletedMessage.pcap"):
-            data = os.path.join(os.environ.get("RUNNER_TEMP", "/tmp"), "payload.bin")
-            with open(data, "wb") as handle:
-                handle.write(payload)
-            result = subprocess.run([DAFFODIL, "parse", "-P", PARSER, data], capture_output=True)
-            self.assertEqual(result.returncode, 0, result.stderr.decode())
+            parsed += 1
+            checked += self.parse(PARSER, "packet", payload, values)
+        self.assertGreater(parsed, 0, "the capture holds nothing this schema parses")
+        if values is not None and any("(refused)" not in listed for listed in values.values()):
+            self.assertGreater(checked, 0, "no payload parsed is one the model lists values for")
 
     def test_orderexecutedmessage(self):
+        values = canonical.load(VALUES, "orderexecutedmessage.json")
+        parsed = checked = 0
         for payload in payloads.of("omi-data-packets/BlueOceanAts/BlueEquities.MemoirDepthFeed.Sbe.v1.3/OrderExecutedMessage.pcap"):
-            data = os.path.join(os.environ.get("RUNNER_TEMP", "/tmp"), "payload.bin")
-            with open(data, "wb") as handle:
-                handle.write(payload)
-            result = subprocess.run([DAFFODIL, "parse", "-P", PARSER, data], capture_output=True)
-            self.assertEqual(result.returncode, 0, result.stderr.decode())
+            parsed += 1
+            checked += self.parse(PARSER, "packet", payload, values)
+        self.assertGreater(parsed, 0, "the capture holds nothing this schema parses")
+        if values is not None and any("(refused)" not in listed for listed in values.values()):
+            self.assertGreater(checked, 0, "no payload parsed is one the model lists values for")
 
     def test_orderreducedmessage(self):
+        values = canonical.load(VALUES, "orderreducedmessage.json")
+        parsed = checked = 0
         for payload in payloads.of("omi-data-packets/BlueOceanAts/BlueEquities.MemoirDepthFeed.Sbe.v1.3/OrderReducedMessage.pcap"):
-            data = os.path.join(os.environ.get("RUNNER_TEMP", "/tmp"), "payload.bin")
-            with open(data, "wb") as handle:
-                handle.write(payload)
-            result = subprocess.run([DAFFODIL, "parse", "-P", PARSER, data], capture_output=True)
-            self.assertEqual(result.returncode, 0, result.stderr.decode())
+            parsed += 1
+            checked += self.parse(PARSER, "packet", payload, values)
+        self.assertGreater(parsed, 0, "the capture holds nothing this schema parses")
+        if values is not None and any("(refused)" not in listed for listed in values.values()):
+            self.assertGreater(checked, 0, "no payload parsed is one the model lists values for")
 
     def test_securitytradingstatusmessage(self):
+        values = canonical.load(VALUES, "securitytradingstatusmessage.json")
+        parsed = checked = 0
         for payload in payloads.of("omi-data-packets/BlueOceanAts/BlueEquities.MemoirDepthFeed.Sbe.v1.3/SecurityTradingStatusMessage.pcap"):
-            data = os.path.join(os.environ.get("RUNNER_TEMP", "/tmp"), "payload.bin")
-            with open(data, "wb") as handle:
-                handle.write(payload)
-            result = subprocess.run([DAFFODIL, "parse", "-P", PARSER, data], capture_output=True)
-            self.assertEqual(result.returncode, 0, result.stderr.decode())
+            parsed += 1
+            checked += self.parse(PARSER, "packet", payload, values)
+        self.assertGreater(parsed, 0, "the capture holds nothing this schema parses")
+        if values is not None and any("(refused)" not in listed for listed in values.values()):
+            self.assertGreater(checked, 0, "no payload parsed is one the model lists values for")
 
     def test_tradingsessionstatusmessage(self):
+        values = canonical.load(VALUES, "tradingsessionstatusmessage.json")
+        parsed = checked = 0
         for payload in payloads.of("omi-data-packets/BlueOceanAts/BlueEquities.MemoirDepthFeed.Sbe.v1.3/TradingSessionStatusMessage.pcap"):
-            data = os.path.join(os.environ.get("RUNNER_TEMP", "/tmp"), "payload.bin")
-            with open(data, "wb") as handle:
-                handle.write(payload)
-            result = subprocess.run([DAFFODIL, "parse", "-P", PARSER, data], capture_output=True)
-            self.assertEqual(result.returncode, 0, result.stderr.decode())
+            parsed += 1
+            checked += self.parse(PARSER, "packet", payload, values)
+        self.assertGreater(parsed, 0, "the capture holds nothing this schema parses")
+        if values is not None and any("(refused)" not in listed for listed in values.values()):
+            self.assertGreater(checked, 0, "no payload parsed is one the model lists values for")
 
 
 if __name__ == "__main__":

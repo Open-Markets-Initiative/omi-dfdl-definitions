@@ -35,9 +35,9 @@ def of(path):
 def linked(link, frame):
     """The frame as its link type reads it: ethernet unless the capture says linux cooked, loopback or raw ip."""
     if link == 113:
-        return dpkt.sll.SLL(frame)
+        return tagged(dpkt.sll.SLL(frame))
     if link == 276:
-        return dpkt.sll2.SLL2(frame)
+        return tagged(dpkt.sll2.SLL2(frame))
     if link == 0:
         return dpkt.loopback.Loopback(frame)
     if link == 101:
@@ -45,28 +45,19 @@ def linked(link, frame):
     return dpkt.ethernet.Ethernet(frame)
 
 
-def partial(payload, offset, size, endian, addend):
-    """Does the payload end part way through a message?
+def tagged(cooked):
+    """A linux cooked frame, read past the 802.1q or 802.1ad tags its protocol names, which dpkt leaves as bytes."""
+    kind = cooked.ethtype
 
-    A capture holds tcp segments, so the last message in one can be cut short at the segment
-    boundary. A parser describing a byte stream cannot hold that remainder back, so a capture
-    that ends mid message is skipped rather than reported as a definition error.
-    """
-    position = 0
+    if kind not in (0x8100, 0x88A8):
+        return cooked
 
-    while position + offset + size <= len(payload):
-        declared = int.from_bytes(payload[position + offset:position + offset + size], endian)
-        length = declared + addend
+    data = bytes(cooked.data)
 
-        if length <= 0:
-            return False
+    while kind in (0x8100, 0x88A8) and len(data) >= 4:
+        kind, data = int.from_bytes(data[2:4], "big"), data[4:]
 
-        if position + length > len(payload):
-            return True
-
-        position += length
-
-    return position != len(payload)
+    return dpkt.ip.IP(data) if kind == 0x0800 else cooked
 
 
 def messages(payload, offset, size, endian, addend):
