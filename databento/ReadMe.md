@@ -5,8 +5,8 @@
 
 | [Protocol][Omi.Databento.Protocol.Definitions] | [Encoding][Omi.Encoding.Definitions] | Version | Date | Size | [Deployment][Omi.Glossary.Deployment] | [Testing][Omi.Glossary.Testing] | [Documentation][Omi.Databento.Specifications] |
 | --- | --- | --- | ---: | ---: | --- | --- | --- |
-| [Normalized][Databento.MarketData.Normalized] | [Dbn][Omi.Encoding.Dbn] | [1][Databento.MarketData.Normalized.Dbn.v1.Definition] | 10/4/2026 | 4,506 | [Active][Omi.Glossary.Deployment.Active] | [Verified][Omi.Glossary.Testing.Verified] | [url][Databento.MarketData.Normalized.Dbn.v1.Url] - [html][Databento.MarketData.Normalized.Dbn.v1.Html] |
-| [Normalized][Databento.MarketData.Normalized] | [Dbn][Omi.Encoding.Dbn] | [2][Databento.MarketData.Normalized.Dbn.v2.Definition] | 10/4/2026 | 4,780 | [Active][Omi.Glossary.Deployment.Active] | [Verified][Omi.Glossary.Testing.Verified] | [url][Databento.MarketData.Normalized.Dbn.v2.Url] - [html][Databento.MarketData.Normalized.Dbn.v2.Html] |
+| [Normalized][Databento.MarketData.Normalized] | [Dbn][Omi.Encoding.Dbn] | [1][Databento.MarketData.Normalized.Dbn.v1.Definition] | 10/4/2026 | 4,513 | [Active][Omi.Glossary.Deployment.Active] | [Verified][Omi.Glossary.Testing.Verified] | [url][Databento.MarketData.Normalized.Dbn.v1.Url] - [html][Databento.MarketData.Normalized.Dbn.v1.Html] |
+| [Normalized][Databento.MarketData.Normalized] | [Dbn][Omi.Encoding.Dbn] | [2][Databento.MarketData.Normalized.Dbn.v2.Definition] | 10/4/2026 | 4,787 | [Active][Omi.Glossary.Deployment.Active] | [Verified][Omi.Glossary.Testing.Verified] | [url][Databento.MarketData.Normalized.Dbn.v2.Url] - [html][Databento.MarketData.Normalized.Dbn.v2.Html] |
 | [Normalized][Databento.MarketData.Normalized] | [Dbn][Omi.Encoding.Dbn] | [3][Databento.MarketData.Normalized.Dbn.v3.Definition] | 10/4/2026 | 4,928 | [Active][Omi.Glossary.Deployment.Active] | [Verified][Omi.Glossary.Testing.Verified] | [url][Databento.MarketData.Normalized.Dbn.v3.Url] - [html][Databento.MarketData.Normalized.Dbn.v3.Html] |
 
 
