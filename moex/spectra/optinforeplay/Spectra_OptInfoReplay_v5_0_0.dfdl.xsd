@@ -770,10 +770,56 @@
           </xs:appinfo>
         </xs:annotation>
       </xs:element>
+      <xs:element name="maturityDateDate" minOccurs="0" maxOccurs="1">
+        <xs:annotation>
+          <xs:appinfo source="http://www.ogf.org/dfdl/">
+            <dfdl:element occursCountKind="expression" occursCount="{ if (../maturityDate ge 10000101 and ../maturityDate le 99991231) then 1 else 0 }" />
+          </xs:appinfo>
+        </xs:annotation>
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="value" type="xs:date">
+              <xs:annotation>
+                <xs:appinfo source="http://www.ogf.org/dfdl/">
+                  <dfdl:element inputValueCalc="{ xs:date(fn:concat(fn:substring(xs:string(../../maturityDate), 1, 4), '-', fn:substring(xs:string(../../maturityDate), 5, 2), '-', fn:substring(xs:string(../../maturityDate), 7, 2))) }" />
+                </xs:appinfo>
+              </xs:annotation>
+            </xs:element>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
       <xs:element name="maturityTime" nillable="true" type="xs:unsignedInt">
         <xs:annotation>
           <xs:appinfo source="http://www.ogf.org/dfdl/">
             <dfdl:element representation="binary" binaryNumberRep="binary" byteOrder="littleEndian" lengthKind="explicit" length="4" nilKind="literalValue" nilValue="4294967295" />
+          </xs:appinfo>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="maturityTimeHour" type="xs:long">
+        <xs:annotation>
+          <xs:appinfo source="http://www.ogf.org/dfdl/">
+            <dfdl:element inputValueCalc="{ if (xs:string(../maturityTime) eq '4294967295' or xs:string(../maturityTime) eq '-1') then 0 else xs:long((../maturityTime - (../maturityTime mod 10000000)) div 10000000) }" />
+          </xs:appinfo>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="maturityTimeMinute" type="xs:long">
+        <xs:annotation>
+          <xs:appinfo source="http://www.ogf.org/dfdl/">
+            <dfdl:element inputValueCalc="{ if (xs:string(../maturityTime) eq '4294967295' or xs:string(../maturityTime) eq '-1') then 0 else (xs:long((../maturityTime - (../maturityTime mod 100000)) div 100000)) mod 100 }" />
+          </xs:appinfo>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="maturityTimeSecond" type="xs:long">
+        <xs:annotation>
+          <xs:appinfo source="http://www.ogf.org/dfdl/">
+            <dfdl:element inputValueCalc="{ if (xs:string(../maturityTime) eq '4294967295' or xs:string(../maturityTime) eq '-1') then 0 else (xs:long((../maturityTime - (../maturityTime mod 1000)) div 1000)) mod 100 }" />
+          </xs:appinfo>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="maturityTimeMillisecond" type="xs:long">
+        <xs:annotation>
+          <xs:appinfo source="http://www.ogf.org/dfdl/">
+            <dfdl:element inputValueCalc="{ if (xs:string(../maturityTime) eq '4294967295' or xs:string(../maturityTime) eq '-1') then 0 else ../maturityTime mod 1000 }" />
           </xs:appinfo>
         </xs:annotation>
       </xs:element>

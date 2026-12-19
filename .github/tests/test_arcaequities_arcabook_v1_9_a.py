@@ -94,6 +94,36 @@ class ArcaequitiesArcabookV19ATests(unittest.TestCase):
         if values is not None and any("(refused)" not in listed for listed in values.values()):
             self.assertGreater(checked, 0, "no payload parsed is one the model lists values for")
 
+    def test_securitystatusmessage(self):
+        values = canonical.load(VALUES, "securitystatusmessage.json")
+        parsed = checked = 0
+        for payload in payloads.of("omi-data-packets/Nyse/ArcaEquities.ArcaBook.Xdp.v1.9.a/SecurityStatusMessage.pcap"):
+            parsed += 1
+            checked += self.parse(PARSER, "packet", payload, values)
+        self.assertGreater(parsed, 0, "the capture holds nothing this schema parses")
+        if values is not None and any("(refused)" not in listed for listed in values.values()):
+            self.assertGreater(checked, 0, "no payload parsed is one the model lists values for")
+
+    def test_sourcetimereferencemessage(self):
+        values = canonical.load(VALUES, "sourcetimereferencemessage.json")
+        parsed = checked = 0
+        for payload in payloads.of("omi-data-packets/Nyse/ArcaEquities.ArcaBook.Xdp.v1.9.a/SourceTimeReferenceMessage.pcap"):
+            parsed += 1
+            checked += self.parse(PARSER, "packet", payload, values)
+        self.assertGreater(parsed, 0, "the capture holds nothing this schema parses")
+        if values is not None and any("(refused)" not in listed for listed in values.values()):
+            self.assertGreater(checked, 0, "no payload parsed is one the model lists values for")
+
+    def test_tradingsessionchangemessage(self):
+        values = canonical.load(VALUES, "tradingsessionchangemessage.json")
+        parsed = checked = 0
+        for payload in payloads.of("omi-data-packets/Nyse/ArcaEquities.ArcaBook.Xdp.v1.9.a/TradingSessionChangeMessage.pcap"):
+            parsed += 1
+            checked += self.parse(PARSER, "packet", payload, values)
+        self.assertGreater(parsed, 0, "the capture holds nothing this schema parses")
+        if values is not None and any("(refused)" not in listed for listed in values.values()):
+            self.assertGreater(checked, 0, "no payload parsed is one the model lists values for")
+
 
 if __name__ == "__main__":
     unittest.main()
