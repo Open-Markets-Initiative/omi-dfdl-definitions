@@ -64,6 +64,16 @@ class IntelligentcrossDepthofbookV111Tests(unittest.TestCase):
         if values is not None and any("(refused)" not in listed for listed in values.values()):
             self.assertGreater(checked, 0, "no payload parsed is one the model lists values for")
 
+    def test_heartbeat(self):
+        values = canonical.load(VALUES, "heartbeat.json")
+        parsed = checked = 0
+        for payload in payloads.of("omi-data-packets/Imperative/IntelligentCross.DepthOfBook.Aspen.v1.11/Heartbeat.pcap"):
+            parsed += 1
+            checked += self.parse(PARSER, "packet", payload, values)
+        self.assertGreater(parsed, 0, "the capture holds nothing this schema parses")
+        if values is not None and any("(refused)" not in listed for listed in values.values()):
+            self.assertGreater(checked, 0, "no payload parsed is one the model lists values for")
+
     def test_marketeventmessage(self):
         values = canonical.load(VALUES, "marketeventmessage.json")
         parsed = checked = 0
@@ -98,6 +108,16 @@ class IntelligentcrossDepthofbookV111Tests(unittest.TestCase):
         values = canonical.load(VALUES, "orderpartialcancelmessage.json")
         parsed = checked = 0
         for payload in payloads.of("omi-data-packets/Imperative/IntelligentCross.DepthOfBook.Aspen.v1.11/OrderPartialCancelMessage.pcap"):
+            parsed += 1
+            checked += self.parse(PARSER, "packet", payload, values)
+        self.assertGreater(parsed, 0, "the capture holds nothing this schema parses")
+        if values is not None and any("(refused)" not in listed for listed in values.values()):
+            self.assertGreater(checked, 0, "no payload parsed is one the model lists values for")
+
+    def test_symbolinformationmessage(self):
+        values = canonical.load(VALUES, "symbolinformationmessage.json")
+        parsed = checked = 0
+        for payload in payloads.of("omi-data-packets/Imperative/IntelligentCross.DepthOfBook.Aspen.v1.11/SymbolInformationMessage.pcap"):
             parsed += 1
             checked += self.parse(PARSER, "packet", payload, values)
         self.assertGreater(parsed, 0, "the capture holds nothing this schema parses")
