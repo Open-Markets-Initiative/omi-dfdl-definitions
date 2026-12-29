@@ -768,17 +768,17 @@
           </xs:restriction>
         </xs:simpleType>
       </xs:element>
-      <xs:element name="priorityQuoteWidth" type="xs:unsignedInt">
+      <xs:element name="priorityQuoteWidth" nillable="true" type="xs:unsignedInt">
         <xs:annotation>
           <xs:appinfo source="http://www.ogf.org/dfdl/">
-            <dfdl:element representation="binary" binaryNumberRep="binary" byteOrder="littleEndian" lengthKind="explicit" length="4" />
+            <dfdl:element representation="binary" binaryNumberRep="binary" byteOrder="littleEndian" lengthKind="explicit" length="4" nilKind="literalValue" nilValue="0" />
           </xs:appinfo>
         </xs:annotation>
       </xs:element>
       <xs:element name="priorityQuoteWidthReal" type="xs:decimal">
         <xs:annotation>
           <xs:appinfo source="http://www.ogf.org/dfdl/">
-            <dfdl:element inputValueCalc="{ xs:decimal(../priorityQuoteWidth) div 10000 }" />
+            <dfdl:element inputValueCalc="{ if (xs:string(../priorityQuoteWidth) eq '0') then 0 else xs:decimal(../priorityQuoteWidth) div 10000 }" />
           </xs:appinfo>
         </xs:annotation>
       </xs:element>
@@ -909,10 +909,10 @@
   </xs:complexType>
   <xs:complexType name="legDefinition_t">
     <xs:sequence>
-      <xs:element name="productId" type="xs:unsignedInt">
+      <xs:element name="legProductId" nillable="true" type="xs:unsignedInt">
         <xs:annotation>
           <xs:appinfo source="http://www.ogf.org/dfdl/">
-            <dfdl:element representation="binary" binaryNumberRep="binary" byteOrder="littleEndian" lengthKind="explicit" length="4" />
+            <dfdl:element representation="binary" binaryNumberRep="binary" byteOrder="littleEndian" lengthKind="explicit" length="4" nilKind="literalValue" nilValue="0" />
           </xs:appinfo>
         </xs:annotation>
       </xs:element>
@@ -1921,7 +1921,7 @@
           </xs:appinfo>
         </xs:annotation>
       </xs:element>
-      <xs:element name="condition">
+      <xs:element name="tradeCondition">
         <xs:annotation>
           <xs:appinfo source="http://www.ogf.org/dfdl/">
             <dfdl:element representation="text" encoding="ASCII" lengthKind="explicit" length="1" />
@@ -1929,39 +1929,14 @@
         </xs:annotation>
         <xs:simpleType>
           <xs:restriction base="xs:string">
-            <xs:enumeration value="A">
-              <xs:annotation>
-                <xs:documentation>Regular</xs:documentation>
-              </xs:annotation>
-            </xs:enumeration>
-            <xs:enumeration value="T">
-              <xs:annotation>
-                <xs:documentation>Trading Halt</xs:documentation>
-              </xs:annotation>
-            </xs:enumeration>
-            <xs:enumeration value="W">
-              <xs:annotation>
-                <xs:documentation>Wide</xs:documentation>
-              </xs:annotation>
-            </xs:enumeration>
             <xs:enumeration value="S">
               <xs:annotation>
-                <xs:documentation>Simple Auction</xs:documentation>
-              </xs:annotation>
-            </xs:enumeration>
-            <xs:enumeration value="C">
-              <xs:annotation>
-                <xs:documentation>Complex Auction</xs:documentation>
-              </xs:annotation>
-            </xs:enumeration>
-            <xs:enumeration value="M">
-              <xs:annotation>
-                <xs:documentation>Simple Market Protection</xs:documentation>
+                <xs:documentation>Complex Match</xs:documentation>
               </xs:annotation>
             </xs:enumeration>
             <xs:enumeration value="L">
               <xs:annotation>
-                <xs:documentation>Leg Market Protection</xs:documentation>
+                <xs:documentation>Legged Match</xs:documentation>
               </xs:annotation>
             </xs:enumeration>
           </xs:restriction>
@@ -2153,7 +2128,7 @@
             <xs:element name="sequencedDataPacket" type="tns:sequencedDataPacket_t">
               <xs:annotation>
                 <xs:appinfo source="http://www.ogf.org/dfdl/">
-                  <dfdl:element choiceBranchKey="s" />
+                  <dfdl:element choiceBranchKey="S" />
                 </xs:appinfo>
               </xs:annotation>
             </xs:element>
@@ -2167,28 +2142,31 @@
             <xs:element name="loginRequest" type="tns:loginRequest_t">
               <xs:annotation>
                 <xs:appinfo source="http://www.ogf.org/dfdl/">
-                  <dfdl:element choiceBranchKey="l" />
+                  <dfdl:element choiceBranchKey="L" />
                 </xs:appinfo>
               </xs:annotation>
             </xs:element>
             <xs:element name="loginResponse" type="tns:loginResponse_t">
               <xs:annotation>
                 <xs:appinfo source="http://www.ogf.org/dfdl/">
-                  <dfdl:element choiceBranchKey="r" />
+                  <dfdl:element choiceBranchKey="R" />
                 </xs:appinfo>
               </xs:annotation>
             </xs:element>
-            <xs:element name="synchronizationComplete" type="tns:synchronizationComplete_t">
+            <xs:element name="synchronizationComplete">
               <xs:annotation>
                 <xs:appinfo source="http://www.ogf.org/dfdl/">
-                  <dfdl:element choiceBranchKey="c" />
+                  <dfdl:element choiceBranchKey="C" />
                 </xs:appinfo>
               </xs:annotation>
+              <xs:complexType>
+                <xs:sequence />
+              </xs:complexType>
             </xs:element>
             <xs:element name="retransmissionRequest" type="tns:retransmissionRequest_t">
               <xs:annotation>
                 <xs:appinfo source="http://www.ogf.org/dfdl/">
-                  <dfdl:element choiceBranchKey="a" />
+                  <dfdl:element choiceBranchKey="A" />
                 </xs:appinfo>
               </xs:annotation>
             </xs:element>
@@ -2206,10 +2184,10 @@
                 </xs:appinfo>
               </xs:annotation>
             </xs:element>
-            <xs:element name="tradingSessionUpdate">
+            <xs:element name="sesmEndOfSession">
               <xs:annotation>
                 <xs:appinfo source="http://www.ogf.org/dfdl/">
-                  <dfdl:element choiceBranchKey="u" />
+                  <dfdl:element choiceBranchKey="E" />
                 </xs:appinfo>
               </xs:annotation>
               <xs:complexType>
@@ -2265,7 +2243,7 @@
         </xs:annotation>
         <xs:simpleType>
           <xs:restriction base="xs:string">
-            <xs:enumeration value="s">
+            <xs:enumeration value="S">
               <xs:annotation>
                 <xs:documentation>Sequenced Data Packet</xs:documentation>
               </xs:annotation>
@@ -2275,22 +2253,22 @@
                 <xs:documentation>Unsequenced Data Packet</xs:documentation>
               </xs:annotation>
             </xs:enumeration>
-            <xs:enumeration value="l">
+            <xs:enumeration value="L">
               <xs:annotation>
                 <xs:documentation>Login Request</xs:documentation>
               </xs:annotation>
             </xs:enumeration>
-            <xs:enumeration value="r">
+            <xs:enumeration value="R">
               <xs:annotation>
                 <xs:documentation>Login Response</xs:documentation>
               </xs:annotation>
             </xs:enumeration>
-            <xs:enumeration value="c">
+            <xs:enumeration value="C">
               <xs:annotation>
                 <xs:documentation>Synchronization Complete</xs:documentation>
               </xs:annotation>
             </xs:enumeration>
-            <xs:enumeration value="a">
+            <xs:enumeration value="A">
               <xs:annotation>
                 <xs:documentation>Retransmission Request</xs:documentation>
               </xs:annotation>
@@ -2305,9 +2283,9 @@
                 <xs:documentation>Goodbye Packet</xs:documentation>
               </xs:annotation>
             </xs:enumeration>
-            <xs:enumeration value="u">
+            <xs:enumeration value="E">
               <xs:annotation>
-                <xs:documentation>Trading Session Update</xs:documentation>
+                <xs:documentation>End Of Session</xs:documentation>
               </xs:annotation>
             </xs:enumeration>
             <xs:enumeration value="0">
@@ -2339,13 +2317,6 @@
           </xs:appinfo>
         </xs:annotation>
       </xs:element>
-      <xs:element name="matchingEngineId" type="xs:unsignedByte">
-        <xs:annotation>
-          <xs:appinfo source="http://www.ogf.org/dfdl/">
-            <dfdl:element representation="binary" binaryNumberRep="binary" byteOrder="littleEndian" lengthKind="explicit" length="1" />
-          </xs:appinfo>
-        </xs:annotation>
-      </xs:element>
       <xs:element name="sequencedMessageType" type="xs:string">
         <xs:annotation>
           <xs:appinfo source="http://www.ogf.org/dfdl/">
@@ -2365,19 +2336,14 @@
         </xs:annotation>
         <xs:simpleType>
           <xs:restriction base="xs:string">
-            <xs:enumeration value="R">
-              <xs:annotation>
-                <xs:documentation>Refresh Request Message</xs:documentation>
-              </xs:annotation>
-            </xs:enumeration>
-            <xs:enumeration value="r">
-              <xs:annotation>
-                <xs:documentation>Refresh Response Message</xs:documentation>
-              </xs:annotation>
-            </xs:enumeration>
             <xs:enumeration value="E">
               <xs:annotation>
                 <xs:documentation>End Of Refresh Notification Message</xs:documentation>
+              </xs:annotation>
+            </xs:enumeration>
+            <xs:enumeration value="R">
+              <xs:annotation>
+                <xs:documentation>Refresh</xs:documentation>
               </xs:annotation>
             </xs:enumeration>
           </xs:restriction>
@@ -2396,24 +2362,17 @@
                 <dfdl:choice choiceLengthKind="implicit" choiceDispatchKey="{ fn:substring-before(fn:concat(xs:string(../unsequencedMessageType), ' '), ' ') }" />
               </xs:appinfo>
             </xs:annotation>
-            <xs:element name="refreshRequestMessage" type="tns:refreshRequestMessage_t">
-              <xs:annotation>
-                <xs:appinfo source="http://www.ogf.org/dfdl/">
-                  <dfdl:element choiceBranchKey="R" />
-                </xs:appinfo>
-              </xs:annotation>
-            </xs:element>
-            <xs:element name="refreshResponseMessage" type="tns:refreshResponseMessage_t">
-              <xs:annotation>
-                <xs:appinfo source="http://www.ogf.org/dfdl/">
-                  <dfdl:element choiceBranchKey="r" />
-                </xs:appinfo>
-              </xs:annotation>
-            </xs:element>
             <xs:element name="endOfRefreshNotificationMessage" type="tns:endOfRefreshNotificationMessage_t">
               <xs:annotation>
                 <xs:appinfo source="http://www.ogf.org/dfdl/">
                   <dfdl:element choiceBranchKey="E" />
+                </xs:appinfo>
+              </xs:annotation>
+            </xs:element>
+            <xs:element name="refreshMessage" type="tns:refreshMessage_t">
+              <xs:annotation>
+                <xs:appinfo source="http://www.ogf.org/dfdl/">
+                  <dfdl:element choiceBranchKey="R" />
                 </xs:appinfo>
               </xs:annotation>
             </xs:element>
@@ -2422,7 +2381,7 @@
       </xs:element>
     </xs:sequence>
   </xs:complexType>
-  <xs:complexType name="refreshRequestMessage_t">
+  <xs:complexType name="endOfRefreshNotificationMessage_t">
     <xs:sequence>
       <xs:element name="refreshMessageType">
         <xs:annotation>
@@ -2462,20 +2421,25 @@
       </xs:element>
     </xs:sequence>
   </xs:complexType>
+  <xs:complexType name="refreshMessage_t">
+    <xs:sequence>
+      <xs:element name="refreshData" type="tns:refreshResponseMessage_t" />
+    </xs:sequence>
+  </xs:complexType>
   <xs:complexType name="refreshResponseMessage_t">
     <xs:sequence>
       <xs:element name="sequenceNumber" type="xs:unsignedLong">
         <xs:annotation>
           <xs:appinfo source="http://www.ogf.org/dfdl/">
             <dfdl:element representation="binary" binaryNumberRep="binary" byteOrder="littleEndian" lengthKind="explicit" length="8" />
-            <dfdl:setVariable ref="tns:applicationMessageLength" value="{ ../../../../../sesmPacketHeader/sesmPacketLength - 10 }" />
+            <dfdl:setVariable ref="tns:applicationMessageLength" value="{ ../../../../../../sesmPacketHeader/sesmPacketLength - 10 }" />
           </xs:appinfo>
         </xs:annotation>
       </xs:element>
       <xs:element name="applicationMessage" type="tns:applicationMessage_t" />
     </xs:sequence>
   </xs:complexType>
-  <xs:complexType name="endOfRefreshNotificationMessage_t">
+  <xs:complexType name="refreshRequestMessage_t">
     <xs:sequence>
       <xs:element name="refreshMessageType">
         <xs:annotation>
@@ -2545,7 +2509,7 @@
           </xs:appinfo>
         </xs:annotation>
       </xs:element>
-      <xs:element name="requestedTradingSessionId" type="xs:unsignedByte">
+      <xs:element name="requestedSession" type="xs:unsignedByte">
         <xs:annotation>
           <xs:appinfo source="http://www.ogf.org/dfdl/">
             <dfdl:element representation="binary" binaryNumberRep="binary" byteOrder="littleEndian" lengthKind="explicit" length="1" />
@@ -2563,13 +2527,6 @@
   </xs:complexType>
   <xs:complexType name="loginResponse_t">
     <xs:sequence>
-      <xs:element name="numberOfMatchingEngines" type="xs:unsignedByte">
-        <xs:annotation>
-          <xs:appinfo source="http://www.ogf.org/dfdl/">
-            <dfdl:element representation="binary" binaryNumberRep="binary" byteOrder="littleEndian" lengthKind="explicit" length="1" />
-          </xs:appinfo>
-        </xs:annotation>
-      </xs:element>
       <xs:element name="loginStatus">
         <xs:annotation>
           <xs:appinfo source="http://www.ogf.org/dfdl/">
@@ -2580,22 +2537,17 @@
           <xs:restriction base="xs:string">
             <xs:enumeration value=" ">
               <xs:annotation>
-                <xs:documentation>Successful</xs:documentation>
-              </xs:annotation>
-            </xs:enumeration>
-            <xs:enumeration value="S">
-              <xs:annotation>
-                <xs:documentation>Invalid Trading Session Requested</xs:documentation>
-              </xs:annotation>
-            </xs:enumeration>
-            <xs:enumeration value="U">
-              <xs:annotation>
-                <xs:documentation>No Active Trading Session Exists</xs:documentation>
+                <xs:documentation>Login Successful</xs:documentation>
               </xs:annotation>
             </xs:enumeration>
             <xs:enumeration value="X">
               <xs:annotation>
                 <xs:documentation>Rejected</xs:documentation>
+              </xs:annotation>
+            </xs:enumeration>
+            <xs:enumeration value="S">
+              <xs:annotation>
+                <xs:documentation>Requested Session Is Not Available</xs:documentation>
               </xs:annotation>
             </xs:enumeration>
             <xs:enumeration value="N">
@@ -2621,7 +2573,7 @@
           </xs:restriction>
         </xs:simpleType>
       </xs:element>
-      <xs:element name="tradingSessionId" type="xs:unsignedByte">
+      <xs:element name="sesmSessionId" type="xs:unsignedByte">
         <xs:annotation>
           <xs:appinfo source="http://www.ogf.org/dfdl/">
             <dfdl:element representation="binary" binaryNumberRep="binary" byteOrder="littleEndian" lengthKind="explicit" length="1" />
@@ -2632,17 +2584,6 @@
         <xs:annotation>
           <xs:appinfo source="http://www.ogf.org/dfdl/">
             <dfdl:element representation="binary" binaryNumberRep="binary" byteOrder="littleEndian" lengthKind="explicit" length="8" />
-          </xs:appinfo>
-        </xs:annotation>
-      </xs:element>
-    </xs:sequence>
-  </xs:complexType>
-  <xs:complexType name="synchronizationComplete_t">
-    <xs:sequence>
-      <xs:element name="numberOfMatchingEngines" type="xs:unsignedByte">
-        <xs:annotation>
-          <xs:appinfo source="http://www.ogf.org/dfdl/">
-            <dfdl:element representation="binary" binaryNumberRep="binary" byteOrder="littleEndian" lengthKind="explicit" length="1" />
           </xs:appinfo>
         </xs:annotation>
       </xs:element>
@@ -2683,12 +2624,12 @@
             </xs:enumeration>
             <xs:enumeration value="B">
               <xs:annotation>
-                <xs:documentation>Bad Packet</xs:documentation>
+                <xs:documentation>Bad Sesm Packet</xs:documentation>
               </xs:annotation>
             </xs:enumeration>
             <xs:enumeration value="L">
               <xs:annotation>
-                <xs:documentation>Timed Out</xs:documentation>
+                <xs:documentation>Timed Out Waiting For Login Packet</xs:documentation>
               </xs:annotation>
             </xs:enumeration>
             <xs:enumeration value="A">
@@ -2710,7 +2651,7 @@
   </xs:complexType>
   <xs:complexType name="goodbyePacket_t">
     <xs:sequence>
-      <xs:element name="logoutReason">
+      <xs:element name="goodbyeReason">
         <xs:annotation>
           <xs:appinfo source="http://www.ogf.org/dfdl/">
             <dfdl:element representation="text" encoding="ASCII" lengthKind="explicit" length="1" />
@@ -2718,19 +2659,14 @@
         </xs:annotation>
         <xs:simpleType>
           <xs:restriction base="xs:string">
-            <xs:enumeration value=" ">
-              <xs:annotation>
-                <xs:documentation>Graceful Logout</xs:documentation>
-              </xs:annotation>
-            </xs:enumeration>
             <xs:enumeration value="B">
               <xs:annotation>
-                <xs:documentation>Bad Packet</xs:documentation>
+                <xs:documentation>Bad Sesm Packet</xs:documentation>
               </xs:annotation>
             </xs:enumeration>
             <xs:enumeration value="L">
               <xs:annotation>
-                <xs:documentation>Timed Out</xs:documentation>
+                <xs:documentation>Timed Out Waiting For Login Packet</xs:documentation>
               </xs:annotation>
             </xs:enumeration>
             <xs:enumeration value="A">
