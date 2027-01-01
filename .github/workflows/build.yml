@@ -9,7 +9,25 @@ env:
   DAFFODIL_JAVA_OPTS: -XX:TieredStopAtLevel=1 -XX:+UseSerialGC
 
 jobs:
+  daffodil:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/cache@v5
+        with:
+          path: ${{ runner.temp }}/apache-daffodil-3.7.0-bin
+          key: apache-daffodil-3.7.0-bin
+
+      - name: Install Apache Daffodil
+        run: |
+          if [ ! -x "$RUNNER_TEMP/apache-daffodil-3.7.0-bin/bin/daffodil" ]; then
+            curl -sSL --fail --connect-timeout 30 --retry 20 --retry-delay 15 --retry-all-errors -o "$RUNNER_TEMP/daffodil.tgz" https://archive.apache.org/dist/daffodil/3.7.0/bin/apache-daffodil-3.7.0-bin.tgz
+            echo "e6b89a0270d6decd7ad0dc9b0ad6ef8453293df1cf8d7ffb4bf8b61f81778d3febe3e27b06b97e205ae2c6cab0b310cc273f9067da77d266e7fe4f81ca405d88  $RUNNER_TEMP/daffodil.tgz" | sha512sum --check
+            tar -xzf "$RUNNER_TEMP/daffodil.tgz" -C "$RUNNER_TEMP"
+          fi
+          echo "DAFFODIL=$RUNNER_TEMP/apache-daffodil-3.7.0-bin/bin/daffodil" >> "$GITHUB_ENV"
+
   build:
+    needs: daffodil
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -32,7 +50,8 @@ jobs:
       - name: Install Apache Daffodil
         run: |
           if [ ! -x "$RUNNER_TEMP/apache-daffodil-3.7.0-bin/bin/daffodil" ]; then
-            curl -sSL --fail --retry 5 --retry-delay 5 --retry-all-errors -o "$RUNNER_TEMP/daffodil.tgz" https://archive.apache.org/dist/daffodil/3.7.0/bin/apache-daffodil-3.7.0-bin.tgz
+            curl -sSL --fail --connect-timeout 30 --retry 20 --retry-delay 15 --retry-all-errors -o "$RUNNER_TEMP/daffodil.tgz" https://archive.apache.org/dist/daffodil/3.7.0/bin/apache-daffodil-3.7.0-bin.tgz
+            echo "e6b89a0270d6decd7ad0dc9b0ad6ef8453293df1cf8d7ffb4bf8b61f81778d3febe3e27b06b97e205ae2c6cab0b310cc273f9067da77d266e7fe4f81ca405d88  $RUNNER_TEMP/daffodil.tgz" | sha512sum --check
             tar -xzf "$RUNNER_TEMP/daffodil.tgz" -C "$RUNNER_TEMP"
           fi
           echo "DAFFODIL=$RUNNER_TEMP/apache-daffodil-3.7.0-bin/bin/daffodil" >> "$GITHUB_ENV"
@@ -60,6 +79,7 @@ jobs:
           fi
 
   test:
+    needs: daffodil
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -82,7 +102,8 @@ jobs:
       - name: Install Apache Daffodil
         run: |
           if [ ! -x "$RUNNER_TEMP/apache-daffodil-3.7.0-bin/bin/daffodil" ]; then
-            curl -sSL --fail --retry 5 --retry-delay 5 --retry-all-errors -o "$RUNNER_TEMP/daffodil.tgz" https://archive.apache.org/dist/daffodil/3.7.0/bin/apache-daffodil-3.7.0-bin.tgz
+            curl -sSL --fail --connect-timeout 30 --retry 20 --retry-delay 15 --retry-all-errors -o "$RUNNER_TEMP/daffodil.tgz" https://archive.apache.org/dist/daffodil/3.7.0/bin/apache-daffodil-3.7.0-bin.tgz
+            echo "e6b89a0270d6decd7ad0dc9b0ad6ef8453293df1cf8d7ffb4bf8b61f81778d3febe3e27b06b97e205ae2c6cab0b310cc273f9067da77d266e7fe4f81ca405d88  $RUNNER_TEMP/daffodil.tgz" | sha512sum --check
             tar -xzf "$RUNNER_TEMP/daffodil.tgz" -C "$RUNNER_TEMP"
           fi
           echo "DAFFODIL=$RUNNER_TEMP/apache-daffodil-3.7.0-bin/bin/daffodil" >> "$GITHUB_ENV"
